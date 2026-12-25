@@ -3,111 +3,145 @@
 @section('title', 'PERSIS PERS | Penerbitan & Percetakan')
 
 @section('content')
-    <!-- Hero Slider Section (Seamless, Premium Full-Width Banner with Elegant Typography) -->
+    <!-- Hero Slider Section (Seamless, Adaptive Full-Width Banner with Zero Excess Gap) -->
     <section class="relative bg-brand-950 bg-[#032c21] text-white overflow-hidden select-none">
-        <!-- Slider Container (Exact 16:9 Ratio Matching Standard Widescreen Banners) -->
-        <div id="hero-slider" class="relative w-full aspect-[16/9] flex items-center overflow-hidden">
+        <!-- Slider Container (Adaptive Height Matching Slide Content & Banner Aspect Ratio) -->
+        <div id="hero-slider" class="relative w-full overflow-hidden">
             
             @foreach($slides as $index => $slide)
                 @php
                     $isClean = ($slide['type'] ?? 'standard') === 'clean' || (empty($slide['title']) && empty($slide['desc']));
                     $fitMode = $slide['fit'] ?? ($isClean ? 'contain' : 'cover');
+                    $hasButtons = !empty(trim($slide['btn1_text'] ?? '')) || !empty(trim($slide['btn2_text'] ?? ''));
                     $slideImg = $slide['image'] ?? 'https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=1600&auto=format&fit=crop';
                     if (!empty($slideImg) && !str_starts_with($slideImg, 'http') && !str_starts_with($slideImg, '//')) {
                         $slideImg = asset(ltrim($slideImg, '/'));
                     }
                 @endphp
-                <div class="slide absolute inset-0 transition-opacity duration-500 ease-in-out {{ $index === 0 ? 'opacity-100 z-10 block' : 'opacity-0 z-0 hidden' }}" data-index="{{ $index }}">
+                <div class="slide relative w-full transition-opacity duration-500 ease-in-out {{ $index === 0 ? 'opacity-100 z-10 block' : 'opacity-0 z-0 hidden' }}" data-index="{{ $index }}">
                     
-                    @if($fitMode === 'contain')
-                        <!-- Ambient Blurred Backdrop for seamless 100% full look -->
-                        <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#032c21]">
-                            <img 
-                                src="{{ $slideImg }}" 
-                                alt="" 
-                                class="w-full h-full object-cover blur-2xl opacity-40 scale-110"
-                                aria-hidden="true"
-                            />
-                        </div>
-                        <!-- 100% Complete Image (No-Crop) -->
-                        <div class="absolute inset-0 z-1 w-full h-full flex items-center justify-center">
+                    @if($isClean && $fitMode === 'contain')
+                        <!-- Clean Banner Mode (No-Crop): Natural Aspect Height with Zero Top/Bottom Gap -->
+                        <div class="relative w-full bg-[#032c21]">
                             <img 
                                 src="{{ $slideImg }}" 
                                 alt="Banner Slide {{ $index + 1 }}" 
-                                class="w-full h-full object-contain object-center"
+                                class="w-full h-auto block object-contain object-center"
                             />
                         </div>
-                    @else
-                        <!-- 100% Full Width & Full Height Background Image (Cover Mode) -->
-                        <div class="absolute inset-0 z-0 w-full h-full">
+
+                        @if($hasButtons)
+                            <!-- Compact CTA Strip Right Under Banner -->
+                            <div class="bg-[#032c21] border-t border-white/10 py-2.5 sm:py-3">
+                                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                                    @if(!empty(trim($slide['btn1_text'] ?? '')))
+                                        <a href="{{ $slide['btn1_url'] ?? '#layanan' }}" class="bg-lime-500 hover:bg-lime-600 text-brand-950 font-extrabold px-4 sm:px-5 py-2 rounded-sm text-xs tracking-wider uppercase transition flex items-center gap-1.5 shadow-md">
+                                            <span>{{ $slide['btn1_text'] }}</span>
+                                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                        </a>
+                                    @endif
+                                    @if(!empty(trim($slide['btn2_text'] ?? '')))
+                                        <a href="{{ $slide['btn2_url'] ?? '/kontak' }}" class="bg-black/60 hover:bg-black/80 text-white font-bold px-4 sm:px-5 py-2 rounded-sm border border-white/30 text-xs tracking-wider uppercase transition flex items-center gap-1.5 shadow-md">
+                                            <span>{{ $slide['btn2_text'] }}</span>
+                                            <i class="fa-brands fa-whatsapp text-xs text-lime-400"></i>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+                    @elseif($isClean)
+                        <!-- Clean Banner Mode (Cover): Proportional Widescreen Banner -->
+                        <div class="relative w-full aspect-[21/9] min-h-[220px] max-h-[520px] overflow-hidden">
                             <img 
                                 src="{{ $slideImg }}" 
                                 alt="Banner Slide {{ $index + 1 }}" 
                                 class="w-full h-full object-cover object-center"
                             />
-                            @if(!$isClean)
-                                <!-- Seamless Ambient Gradient for Text Mode -->
-                                <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 lg:via-black/20 to-transparent pointer-events-none"></div>
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+                            @if($hasButtons)
+                                <div class="absolute inset-0 z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex flex-col justify-end pb-4 sm:pb-6 pointer-events-none">
+                                    <div class="flex items-center gap-2.5 sm:gap-3 pointer-events-auto flex-wrap">
+                                        @if(!empty(trim($slide['btn1_text'] ?? '')))
+                                            <a href="{{ $slide['btn1_url'] ?? '#layanan' }}" class="bg-lime-500 hover:bg-lime-600 text-brand-950 font-extrabold px-4 sm:px-5 py-2 rounded-sm text-xs tracking-wider uppercase transition flex items-center gap-1.5 shadow-xl">
+                                                <span>{{ $slide['btn1_text'] }}</span>
+                                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                            </a>
+                                        @endif
+                                        @if(!empty(trim($slide['btn2_text'] ?? '')))
+                                            <a href="{{ $slide['btn2_url'] ?? '/kontak' }}" class="bg-black/70 hover:bg-black/90 text-white font-bold px-4 sm:px-5 py-2 rounded-sm border border-white/40 text-xs tracking-wider uppercase transition flex items-center gap-1.5 backdrop-blur-md shadow-xl">
+                                                <span>{{ $slide['btn2_text'] }}</span>
+                                                <i class="fa-brands fa-whatsapp text-xs text-lime-400"></i>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
                             @endif
                         </div>
-                    @endif
-
-                    @if($isClean)
-                        <!-- Clean Banner Mode: Only sleek bottom CTA buttons if filled -->
-                        @if(!empty(trim($slide['btn1_text'] ?? '')) || !empty(trim($slide['btn2_text'] ?? '')))
-                        <div class="absolute inset-0 z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex flex-col justify-end pb-8 sm:pb-12 pointer-events-none">
-                            <div class="flex items-center gap-3 pointer-events-auto flex-wrap">
-                                @if(!empty(trim($slide['btn1_text'] ?? '')))
-                                    <a href="{{ $slide['btn1_url'] ?? '#layanan' }}" class="bg-lime-500 hover:bg-lime-600 text-brand-950 font-extrabold px-4 sm:px-5 py-2.5 rounded-sm text-xs tracking-wider uppercase transition flex items-center gap-1.5 shadow-xl transform hover:-translate-y-0.5">
-                                        <span>{{ $slide['btn1_text'] }}</span>
-                                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                                    </a>
-                                @endif
-                                @if(!empty(trim($slide['btn2_text'] ?? '')))
-                                    <a href="{{ $slide['btn2_url'] ?? '/kontak' }}" class="bg-black/70 hover:bg-black/90 text-white font-bold px-4 sm:px-5 py-2.5 rounded-sm border border-white/40 text-xs tracking-wider uppercase transition flex items-center gap-1.5 backdrop-blur-md shadow-xl transform hover:-translate-y-0.5">
-                                        <span>{{ $slide['btn2_text'] }}</span>
-                                        <i class="fa-brands fa-whatsapp text-xs text-lime-400"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                        @endif
                     @else
-                        <!-- Text Content Mode -->
-                        @if(!empty($slide['title']) && trim($slide['title']) !== '')
-                        <div class="absolute inset-0 z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-full flex flex-col justify-center py-10 sm:py-16">
-                            <div class="max-w-lg lg:max-w-xl">
-                                <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight mb-2.5 sm:mb-3 [text-shadow:_0_2px_12px_rgba(0,0,0,0.7)]">
-                                    {!! nl2br(e($slide['title'])) !!}<br>
-                                    @if(!empty($slide['highlight']))
-                                        <span class="text-lime-400 font-black">{{ $slide['highlight'] }}</span>
-                                    @endif
-                                </h2>
-                                
-                                @if(!empty($slide['desc']))
-                                    <p class="text-xs sm:text-sm text-slate-100/95 leading-relaxed mb-5 sm:mb-6 max-w-md [text-shadow:_0_1px_8px_rgba(0,0,0,0.7)]">
-                                        {{ $slide['desc'] }}
-                                    </p>
-                                @endif
-
-                                <div class="flex items-center gap-3 flex-wrap">
-                                    @if(!empty($slide['btn1_text']))
-                                        <a href="{{ $slide['btn1_url'] ?? '#layanan' }}" class="bg-lime-500 hover:bg-lime-600 text-brand-950 font-extrabold px-4 sm:px-5 py-2 sm:py-2.5 rounded-sm text-xs tracking-wider uppercase transition flex items-center gap-1.5 shadow-lg transform hover:-translate-y-0.5">
-                                            <span>{{ $slide['btn1_text'] }}</span>
-                                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                                        </a>
-                                    @endif
-                                    @if(!empty($slide['btn2_text']))
-                                        <a href="{{ $slide['btn2_url'] ?? '/katalog' }}" class="bg-black/30 hover:bg-black/50 text-white font-bold px-4 sm:px-5 py-2 sm:py-2.5 rounded-sm border border-white/40 text-xs tracking-wider uppercase transition flex items-center gap-1.5 backdrop-blur-xs shadow-lg transform hover:-translate-y-0.5">
-                                            <span>{{ $slide['btn2_text'] }}</span>
-                                            <i class="fa-solid fa-book-open text-[10px]"></i>
-                                        </a>
-                                    @endif
+                        <!-- Text Content Mode: Proportional Hero Height -->
+                        <div class="relative w-full min-h-[340px] sm:min-h-[420px] lg:h-[480px] xl:h-[520px] flex items-center overflow-hidden">
+                            @if($fitMode === 'contain')
+                                <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#032c21]">
+                                    <img 
+                                        src="{{ $slideImg }}" 
+                                        alt="" 
+                                        class="w-full h-full object-cover blur-2xl opacity-40 scale-110"
+                                        aria-hidden="true"
+                                    />
                                 </div>
-                            </div>
+                                <div class="absolute inset-0 z-1 w-full h-full flex items-center justify-center">
+                                    <img 
+                                        src="{{ $slideImg }}" 
+                                        alt="Banner Slide {{ $index + 1 }}" 
+                                        class="w-full h-full object-contain object-center"
+                                    />
+                                </div>
+                                <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 lg:via-black/20 to-transparent pointer-events-none z-10"></div>
+                            @else
+                                <div class="absolute inset-0 z-0 w-full h-full">
+                                    <img 
+                                        src="{{ $slideImg }}" 
+                                        alt="Banner Slide {{ $index + 1 }}" 
+                                        class="w-full h-full object-cover object-center"
+                                    />
+                                    <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 lg:via-black/20 to-transparent pointer-events-none"></div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+                                </div>
+                            @endif
+
+                            @if(!empty($slide['title']) && trim($slide['title']) !== '')
+                                <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-8 sm:py-12">
+                                    <div class="max-w-lg lg:max-w-xl">
+                                        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight tracking-tight mb-2.5 sm:mb-3 [text-shadow:_0_2px_12px_rgba(0,0,0,0.7)]">
+                                            {!! nl2br(e($slide['title'])) !!}<br>
+                                            @if(!empty($slide['highlight']))
+                                                <span class="text-lime-400 font-black">{{ $slide['highlight'] }}</span>
+                                            @endif
+                                        </h2>
+                                        
+                                        @if(!empty($slide['desc']))
+                                            <p class="text-xs sm:text-sm text-slate-100/95 leading-relaxed mb-5 sm:mb-6 max-w-md [text-shadow:_0_1px_8px_rgba(0,0,0,0.7)]">
+                                                {{ $slide['desc'] }}
+                                            </p>
+                                        @endif
+
+                                        <div class="flex items-center gap-3 flex-wrap">
+                                            @if(!empty($slide['btn1_text']))
+                                                <a href="{{ $slide['btn1_url'] ?? '#layanan' }}" class="bg-lime-500 hover:bg-lime-600 text-brand-950 font-extrabold px-4 sm:px-5 py-2 sm:py-2.5 rounded-sm text-xs tracking-wider uppercase transition flex items-center gap-1.5 shadow-lg transform hover:-translate-y-0.5">
+                                                    <span>{{ $slide['btn1_text'] }}</span>
+                                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                                </a>
+                                            @endif
+                                            @if(!empty($slide['btn2_text']))
+                                                <a href="{{ $slide['btn2_url'] ?? '/katalog' }}" class="bg-black/30 hover:bg-black/50 text-white font-bold px-4 sm:px-5 py-2 sm:py-2.5 rounded-sm border border-white/40 text-xs tracking-wider uppercase transition flex items-center gap-1.5 backdrop-blur-xs shadow-lg transform hover:-translate-y-0.5">
+                                                    <span>{{ $slide['btn2_text'] }}</span>
+                                                    <i class="fa-solid fa-book-open text-[10px]"></i>
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
-                        @endif
                     @endif
                 </div>
             @endforeach
@@ -122,8 +156,8 @@
                     <i class="fa-solid fa-chevron-right text-xs"></i>
                 </button>
 
-                <!-- Slide Dots Indicators (Clean Position at Bottom Left) -->
-                <div class="absolute bottom-4 left-4 sm:left-6 lg:left-8 z-30 flex items-center gap-2">
+                <!-- Slide Dots Indicators (Clean Position at Bottom Right to Avoid CTA Overlap) -->
+                <div class="absolute bottom-3 right-4 sm:right-6 lg:right-8 z-30 flex items-center gap-2">
                     @foreach($slides as $index => $slide)
                         <button class="dot-indicator {{ $index === 0 ? 'w-6 bg-lime-400' : 'w-2 bg-white/40 hover:bg-white/70' }} h-2 rounded-full transition-all duration-300 cursor-pointer" data-slide="{{ $index }}" aria-label="Slide {{ $index + 1 }}"></button>
                     @endforeach
@@ -462,72 +496,85 @@
     @if(($promoActive ?? true) && isset($promoSlides) && count($promoSlides) > 0)
     <section class="py-6 sm:py-8 bg-white border-t border-slate-200/70 select-none">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div id="promo-slider" class="relative w-full aspect-[16/8] sm:aspect-[16/6] md:aspect-[21/8] rounded-sm overflow-hidden border border-slate-200 shadow-xs group bg-[#032c21]">
+            <div id="promo-slider" class="relative w-full rounded-sm overflow-hidden border border-slate-200 shadow-xs group bg-[#032c21]">
                 @foreach($promoSlides as $pIdx => $pSlide)
                     @php
                         $pFitMode = $pSlide['fit'] ?? 'contain';
+                        $pHasText = !empty(trim($pSlide['title'] ?? '')) || !empty(trim($pSlide['subtitle'] ?? ''));
                         $pSlideImg = $pSlide['image'] ?? 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=1600&auto=format&fit=crop';
                         if (!empty($pSlideImg) && !str_starts_with($pSlideImg, 'http') && !str_starts_with($pSlideImg, '//')) {
                             $pSlideImg = asset(ltrim($pSlideImg, '/'));
                         }
                     @endphp
-                    <div class="promo-slide absolute inset-0 transition-opacity duration-500 ease-in-out {{ $pIdx === 0 ? 'opacity-100 z-10 block' : 'opacity-0 z-0 hidden' }}" data-pindex="{{ $pIdx }}">
+                    <div class="promo-slide relative w-full transition-opacity duration-500 ease-in-out {{ $pIdx === 0 ? 'opacity-100 z-10 block' : 'opacity-0 z-0 hidden' }}" data-pindex="{{ $pIdx }}">
                         @if(!empty($pSlide['url']))
-                            <a href="{{ $pSlide['url'] }}" class="block w-full h-full relative group">
+                            <a href="{{ $pSlide['url'] }}" class="block w-full relative group">
                         @else
-                            <div class="block w-full h-full relative">
+                            <div class="block w-full relative">
                         @endif
 
-                            @if($pFitMode === 'cover')
+                            @if($pFitMode === 'contain' && !$pHasText)
+                                <!-- 100% Complete Image (No-Crop & Zero Gap) -->
                                 <img 
                                     src="{{ $pSlideImg }}" 
                                     alt="{{ $pSlide['title'] ?? 'Banner Promo PERSIS PERS' }}" 
-                                    class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500" 
+                                    class="w-full h-auto block object-contain object-center group-hover:scale-[1.01] transition-transform duration-500" 
                                     loading="lazy"
                                 />
                             @else
-                                <!-- Ambient Blurred Backdrop for 100% complete seamless display -->
-                                <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#032c21]">
-                                    <img 
-                                        src="{{ $pSlideImg }}" 
-                                        alt="" 
-                                        class="w-full h-full object-cover blur-2xl opacity-40 scale-110"
-                                        aria-hidden="true"
-                                    />
-                                </div>
-                                <!-- 100% Complete Image (No-Crop) -->
-                                <div class="absolute inset-0 z-1 w-full h-full flex items-center justify-center">
-                                    <img 
-                                        src="{{ $pSlideImg }}" 
-                                        alt="{{ $pSlide['title'] ?? 'Banner Promo PERSIS PERS' }}" 
-                                        class="w-full h-full object-contain object-center group-hover:scale-[1.01] transition-transform duration-500" 
-                                        loading="lazy"
-                                    />
-                                </div>
-                            @endif
+                                <div class="relative w-full aspect-[16/8] sm:aspect-[16/6] md:aspect-[21/8] overflow-hidden">
+                                    @if($pFitMode === 'cover')
+                                        <img 
+                                            src="{{ $pSlideImg }}" 
+                                            alt="{{ $pSlide['title'] ?? 'Banner Promo PERSIS PERS' }}" 
+                                            class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500" 
+                                            loading="lazy"
+                                        />
+                                    @else
+                                        <!-- Ambient Blurred Backdrop for 100% complete seamless display -->
+                                        <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none bg-[#032c21]">
+                                            <img 
+                                                src="{{ $pSlideImg }}" 
+                                                alt="" 
+                                                class="w-full h-full object-cover blur-2xl opacity-40 scale-110"
+                                                aria-hidden="true"
+                                            />
+                                        </div>
+                                        <!-- 100% Complete Image (No-Crop) -->
+                                        <div class="absolute inset-0 z-1 w-full h-full flex items-center justify-center">
+                                            <img 
+                                                src="{{ $pSlideImg }}" 
+                                                alt="{{ $pSlide['title'] ?? 'Banner Promo PERSIS PERS' }}" 
+                                                class="w-full h-full object-contain object-center group-hover:scale-[1.01] transition-transform duration-500" 
+                                                loading="lazy"
+                                            />
+                                        </div>
+                                    @endif
 
-                            @if(!empty(trim($pSlide['title'] ?? '')) || !empty(trim($pSlide['subtitle'] ?? '')))
-                                <div class="absolute inset-0 z-10 bg-gradient-to-r from-black/85 via-black/45 to-transparent flex flex-col justify-center px-6 sm:px-10 md:px-14 py-6 pointer-events-none">
-                                    <div class="max-w-xl space-y-1.5 sm:space-y-2 pointer-events-auto">
-                                        @if(!empty(trim($pSlide['title'] ?? '')))
-                                            <h4 class="text-base sm:text-xl md:text-2xl font-black text-white leading-tight tracking-tight">
-                                                {{ $pSlide['title'] }}
-                                            </h4>
-                                        @endif
-                                        @if(!empty(trim($pSlide['subtitle'] ?? '')))
-                                            <p class="text-xs sm:text-sm text-slate-200/90 line-clamp-2 leading-relaxed">
-                                                {{ $pSlide['subtitle'] }}
-                                            </p>
-                                        @endif
-                                        @if(!empty(trim($pSlide['btn_text'] ?? '')))
-                                            <div class="pt-1.5">
-                                                <span class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 bg-lime-400 group-hover:bg-lime-500 text-slate-950 text-[10.5px] sm:text-xs font-black uppercase tracking-wider rounded-xs shadow-md transition">
-                                                    <span>{{ $pSlide['btn_text'] }}</span>
-                                                    <i class="fa-solid fa-arrow-right text-[9px]"></i>
-                                                </span>
+                                    @if($pHasText)
+                                        <div class="absolute inset-0 z-10 bg-gradient-to-r from-black/85 via-black/45 to-transparent flex flex-col justify-center px-6 sm:px-10 md:px-14 py-6 pointer-events-none">
+                                            <div class="max-w-xl space-y-1.5 sm:space-y-2 pointer-events-auto">
+                                                @if(!empty(trim($pSlide['title'] ?? '')))
+                                                    <h4 class="text-base sm:text-xl md:text-2xl font-black text-white leading-tight tracking-tight">
+                                                        {{ $pSlide['title'] }}
+                                                    </h4>
+                                                @endif
+                                                @if(!empty(trim($pSlide['subtitle'] ?? '')))
+                                                    <p class="text-xs sm:text-sm text-slate-200/90 line-clamp-2 leading-relaxed">
+                                                        {{ $pSlide['subtitle'] }}
+                                                    </p>
+                                                @endif
+                                                @if(!empty(trim($pSlide['btn_text'] ?? '')))
+                                                    <div class="pt-1.5">
+                                                        <span class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 bg-lime-400 group-hover:bg-lime-500 text-slate-950 text-[10.5px] sm:text-xs font-black uppercase tracking-wider rounded-xs shadow-md transition">
+                                                            <span>{{ $pSlide['btn_text'] }}</span>
+                                                            <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                                                        </span>
+                                                    </div>
+                                                @endif
                                             </div>
-                                        @endif
-                                    </div>
+                                        </div>
+                                    @endif
                                 </div>
                             @endif
 
